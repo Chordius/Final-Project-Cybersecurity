@@ -1,0 +1,30 @@
+services:
+  target-vuln:
+    build:
+      context: .
+      dockerfile: docker/vulnerable/Dockerfile
+    container_name: kemjar-target-vuln
+    ports:
+      - "192.168.56.1:8080:8080"
+    networks:
+      - lab-net
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
+  rfi-server:
+    image: python:3.12-alpine
+    container_name: kemjar-rfi-server
+    user: "65534:65534"
+    command: ["python3", "-m", "http.server", "8000", "--directory", "/srv/rfi"]
+    volumes:
+      - ./rfi-payloads:/srv/rfi:ro
+    networks:
+      - lab-net
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
+networks:
+  lab-net:
+    driver: bridge
