@@ -4,9 +4,9 @@
 
 ## Overview
 
-A custom, sandboxed PHP web application (**NetLab Utility Portal**) demonstrating two critical web vulnerabilities and their secure remediations:
+A custom, sandboxed PHP web application (**DocLab Utility Portal**) demonstrating two critical web vulnerabilities and their secure remediations:
 
-1. **OS Command Injection** (`ping.php`) — Unsanitized user input concatenated into `shell_exec()`.
+1. **OS Command Injection** (`convert.php`) — PDF-to-image converter where unsanitized user options (`dpi`, `prefix`) are concatenated into `shell_exec("pdftoppm ...")`.
 2. **Remote File Inclusion (RFI)** (`viewer.php`) — Unsanitized `$_GET['page']` passed to `include()` with `allow_url_include = On`.
 
 ## Architecture
@@ -42,9 +42,9 @@ docker compose down -v
 
 ## Benign Verification Inputs
 
-- **Command Injection (`ping.php`):**
-  - Normal input: `127.0.0.1`
-  - Benign injection test: `127.0.0.1; id; whoami; hostname`
+- **Command Injection (`convert.php`):**
+  - Normal input: Upload any `.pdf` with DPI `150` and Output Prefix `page`
+  - Benign injection test: Upload any `.pdf` with Output Prefix `page; id; whoami; hostname`
 - **Remote File Inclusion (`viewer.php`):**
   - Normal input: `http://127.0.0.1:8080/viewer.php?page=pages/about.php`
   - Benign RFI test: `http://127.0.0.1:8080/viewer.php?page=http://rfi-server:8000/demo.txt`
