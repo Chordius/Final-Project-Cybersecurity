@@ -1,6 +1,6 @@
-<h2>About NetLab Utility Portal</h2>
+<h2>About DocLab Utility Portal</h2>
 <p>
-    This internal portal provides lightweight network diagnostics and system documentation
+    This internal portal provides PDF-to-image document conversion and system documentation
     for laboratory infrastructure testing.
 </p>
 <ul>
