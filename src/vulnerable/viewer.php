@@ -22,37 +22,58 @@ $page = $_GET['page'] ?? 'pages/about.php';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Doc Viewer — NetLab Utility Portal</title>
-    <link rel="stylesheet" href="style.css">
+    <title>Doc Viewer — DocLab Office 2003</title>
+    <link rel="stylesheet" href="style.css?v=2003">
 </head>
 <body>
     <header>
         <div>
-            <a class="brand" href="index.php">NetLab Utility Portal</a>
-            <span class="badge-vuln">VULNERABLE BUILD</span>
+            <div class="title-left">
+                <svg class="win-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="2" width="14" height="20" rx="1.5" fill="#ffffff" stroke="#003c74" stroke-width="1.5"/>
+                    <polygon points="13,2 19,8 13,8" fill="#c6defe" stroke="#003c74" stroke-width="1.2"/>
+                    <rect x="6" y="10" width="9" height="2" fill="#1c63e2"/>
+                    <rect x="6" y="14" width="7" height="2" fill="#7f9db9"/>
+                    <rect x="6" y="18" width="8" height="1.5" fill="#7f9db9"/>
+                </svg>
+                <a class="brand" href="index.php">DocLab Office 2003 — Documentation Viewer</a>
+            </div>
+            <div class="title-right">
+                <span class="badge-vuln">VULNERABLE BUILD</span>
+                <span class="win-controls" aria-hidden="true">
+                    <span class="win-btn">_</span>
+                    <span class="win-btn">□</span>
+                    <span class="win-btn close">×</span>
+                </span>
+            </div>
         </div>
         <nav>
             <a href="index.php">Dashboard</a>
-            <a href="ping.php">Network Ping</a>
-            <a href="viewer.php?page=pages/about.php">Doc Viewer</a>
+            <a href="convert.php">PDF Converter</a>
+            <a class="active" href="viewer.php?page=pages/about.php">Doc Viewer</a>
         </nav>
     </header>
 
     <main>
         <div class="card">
             <h1>Documentation Viewer</h1>
-            <p class="muted">Select a module to load via the <code>?page=</code> parameter:</p>
             <div class="pills">
                 <a href="viewer.php?page=pages/about.php">About Portal</a>
                 <a href="viewer.php?page=pages/status.php">Service Status</a>
             </div>
         </div>
 
-        <div class="card">
+        <div class="card paper">
             <?php
             // INTENTIONALLY VULNERABLE: unvalidated dynamic include with allow_url_include=On
             include($page);
             ?>
+        </div>
+
+        <div class="statusbar">
+            <span class="status-pane">Ready</span>
+            <span class="status-pane">Module: <?php echo htmlspecialchars($page, ENT_QUOTES, 'UTF-8'); ?></span>
+            <span class="status-pane">Mode: Local Intranet</span>
         </div>
     </main>
 </body>
