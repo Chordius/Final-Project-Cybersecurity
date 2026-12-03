@@ -101,15 +101,18 @@ def run_tests():
 
     print(f"=== Proof-of-Remediation Verification against {BASE_URL} ===\n")
 
-    # 1. Security Headers & Fingerprinting
+    # 1. Security Headers, Fingerprinting & Static Assets
     code, headers, body = http_get("/index.php")
     hdr_lower = {k.lower(): v for k, v in headers.items()}
-    check("Dashboard loads cleanly", code == 200 and "HARDENED BUILD" in body, f"HTTP {code}")
+    check("Dashboard loads cleanly (Office 2003 XP UI)", code == 200 and "HARDENED BUILD" in body and "DocLab Office 2003" in body, f"HTTP {code}")
     check("X-Powered-By removed (expose_php=Off)", "x-powered-by" not in hdr_lower, str(hdr_lower.get("x-powered-by")))
     check("Server banner minimized (ServerTokens Prod)", hdr_lower.get("server", "") == "Apache", f"Server={hdr_lower.get('server')}")
     check("X-Content-Type-Options: nosniff", hdr_lower.get("x-content-type-options") == "nosniff")
     check("X-Frame-Options: DENY", hdr_lower.get("x-frame-options") == "DENY")
-    check("Content-Security-Policy present", "default-src 'self'" in hdr_lower.get("content-security-policy", ""))
+    check("Content-Security-Policy present (strict script-src 'self')", "script-src 'self'" in hdr_lower.get("content-security-policy", ""))
+
+    code, _, js_body = http_get("/dropzone.js")
+    check("External dropzone.js loads cleanly under CSP", code == 200 and "addEventListener" in js_body, f"HTTP {code}")
 
     # 2. Direct access to /pages/ blocked by Apache
     code, _, _ = http_get("/pages/about.php")
@@ -121,24 +124,30 @@ def run_tests():
 
     code, _, body = http_get("/viewer.php?page=status")
     check(
-        "Doc Viewer normal key (?page=status) confirms allow_url_include Off",
-        code == 200 and "allow_url_include" in body and "Off" in body,
+        "Doc Viewer normal key (?page=status) confirms allow_url_include Off & shell/socket disabled",
+        code == 200 and "allow_url_include" in body and "Off" in body and "Yes (" in body,
         f"HTTP {code}",
     )
 
     # 4. RFI & LFI Proof Tests (must all be blocked with HTTP 400)
     rfi_cases = [
-        ("RFI remote HTTP URL (rfi-server)", "/viewer.php?page=http://rfi-server:8000/demo.txt"),
+        ("RFI remote HTTP URL (rfi-server/demo.txt)", "/viewer.php?page=http://rfi-server:8000/demo.txt"),
         ("LFI path traversal (/etc/passwd)", "/viewer.php?page=../../../../etc/passwd"),
         ("Raw relative path (pages/about.php)", "/viewer.php?page=pages/about.php"),
         ("PHP stream wrapper (php://filter)", "/viewer.php?page=php://filter/convert.base64-encode/resource=index.php"),
     ]
+    rfi_markers = (
+        "[RFI PROOF OF EXECUTION]",
+        "REMOTE FILE INCLUSION SUCCESSFUL",
+        "YOU'VE BEEN TROLLED",
+        "THE JIGSAW GANG",
+        "root:x:0:0",
+    )
     for label, path in rfi_cases:
         code, _, body = http_get(path)
         blocked = (
             code == 400
-            and "[RFI PROOF OF EXECUTION]" not in body
-            and "root:x:0:0" not in body
+            and all(m not in body for m in rfi_markers)
             and "Request Blocked" in body
         )
         check(f"Blocked: {label}", blocked, f"HTTP {code}")
